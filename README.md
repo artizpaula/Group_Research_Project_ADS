@@ -38,14 +38,13 @@ References for the dataset:
 | Task | Description | Type | Responsible |
 |---|---|---|---|
 | 1 | Understand the biological network | Joint | Paula |
-| 2 | Analyse global graph properties | Joint | Lili and Ali |
+| 2 | Analyse global graph properties | Joint | Lidia and Alicia |
 | 3.1 | Shortest-path algorithms | Individual | Paula |
-| 3.2 | Degree centrality | Individual | Ali |
-| 3.3 | Connected components (BFS/DFS) | Individual | Lili |
+| 3.2 | Degree centrality | Individual | Alicia |
+| 3.3 | Connected components (BFS/DFS) | Individual | Lidia |
 | 3.4 | Link prediction methods | Individual | Biel |
 | 4 | Biological insights | Joint | Biel |
 | 5 | Visualization (figures in the report) | Joint | Each member for their own section |
-| Presentation | Slides (due 14 December) | Joint | Paula |
 
 ### Task 1: Understand the biological network
 Describes the biological problem, what vertices and edges represent, whether the graph is directed or undirected, weighted or unweighted, and the biological significance of the relationships. Report Sections 1 and 2.
