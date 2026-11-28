@@ -56,8 +56,8 @@ Number of vertices and edges, degree distribution, density, connected components
 Each member applies a different algorithm. For each one the report explains the algorithm, its objective and computational cost, the biological question it answers, its application to the dataset and an interpretation from both a graph-theoretical and a biological perspective. Report Section 5.
 
 - **Shortest-path algorithms (Paula):** BFS on the unweighted graph. Distances between genes and functions, and path length distribution.
-- **Degree centrality (Ali):** ranking of the most connected nodes and analysis of the degree distribution (hubs).
-- **Connected components (Lili):** BFS/DFS to find the connected components of the network.
+- **Degree centrality (Alicia):** ranking of the most connected nodes and analysis of the degree distribution (hubs).
+- **Connected components (Lidia):** BFS/DFS to find the connected components of the network.
 - **Link prediction (Biel):** prediction of possible missing gene-function annotations.
 
 ### Task 4: Biological insights
