@@ -1,4 +1,4 @@
-# Analysis of a Biological Network Using NetworkX: The Gene-Function Association Network (SNAP)
+# Analysis of a Biological Network Using NetworkX: The Tissue-Specific Protein-Protein Interaction Network (SNAP OhmNet)
 
 **Group Research Project**: Algorithms and Data Structures (ADS)
 Bachelor's Degree in Bioinformatics, Barcelona School of Informatics (FIB), Universitat Politècnica de Catalunya (UPC)
@@ -12,24 +12,36 @@ Professor: Caroline König
 
 In this project we model, analyse and interpret a real biological network using graph theory and NetworkX. The goal is not only to compute graph metrics, but to show how graph algorithms can answer biological questions about the system the network represents.
 
-**Dataset:** Gene-function association network (GF-Miner), from SNAP Bio Networks (Stanford Biomedical Network Dataset Collection).
-Page: https://snap.stanford.edu/biodata/datasets/10024/10024-GF-Miner.html
-File: `GF-Miner_miner-gene-function.tsv.gz` (2.7 MB)
+**Dataset:** Tissue-specific protein-protein interaction network (PPT-Ohmnet), from SNAP Bio Networks (Stanford Biomedical Network Dataset Collection).
+Page: https://snap.stanford.edu/biodata/datasets/10013/10013-PPT-Ohmnet.html
+File: `PPT-Ohmnet_tissues-combined.edgelist.gz` (712 KB)
+Additional file: `PPT-Ohmnet_tissues-data.txt.gz` (712 KB, network statistics for the different tissues)
 
-The network contains the functional annotations of human genes. It is extracted from the Gene Ontology (GO) annotations and is part of the MINER multimodal biological network.
+The dataset is a collection of physical protein-protein interaction (PPI) networks for a large number of human tissues. Nodes are human proteins and edges are tissue-specific physical interactions between proteins. Only interactions supported by experimental evidence are included; interactions inferred from gene expression or evolutionary data are not considered.
+
+Tissue-specific networks are built from a global (tissue-nonspecific) PPI network. An interaction is labelled as specifically co-expressed in a tissue if both proteins are specific to that tissue, or if one is tissue-specific and the other is ubiquitous. The network of a tissue is the subnetwork of the global network induced by these interactions. The combined edge list used here merges all tissues into one graph.
 
 | Property | Value (from the SNAP page) |
 |---|---|
-| Nodes | 22,585 |
-| Gene nodes | 5,957 |
-| Function nodes | 16,628 |
-| Edges | 16,628 |
-| Vertices | Human genes and biological functions |
-| Edges | Functional annotation of a gene with a function |
+| Nodes (human proteins) | 4,510 |
+| Edges (tissue-specific physical interactions) | 70,338 |
+| Nodes in largest connected component | 4,488 (fraction 1.000000, rounded) |
+| Edges in largest connected component | 70,316 (fraction 0.999687) |
+| Average clustering coefficient | 0.293465 |
+| Number of triangles | 6,698,541 |
+| Fraction of closed triangles | 0.045152 |
+| Diameter (longest shortest path) | 6 |
+| 90-percentile effective diameter | 3.324356 |
+| Average tissues per edge | 52.13 |
+| Median tissues per edge | 42 |
+| Standard deviation of tissues per edge | 43.54 |
+
+> The SNAP page reports the largest component as "SCC" (strongly connected component). Since a physical PPI network is undirected, this is the same as the largest connected component. Our own results in the report must be checked against these reference values.
 
 References for the dataset:
-- Ashburner, M. et al. (2000). Gene Ontology: tool for the unification of biology. *Nature Genetics*.
-- Stanford SNAP Group (2017). MINER: Gigascale multimodal biological network. https://github.com/snap-stanford/miner-data
+- Zitnik, M. and Leskovec, J. (2017). Predicting multicellular function through multi-layer tissue networks. *Bioinformatics*, 33(14), i190-i198.
+- Greene, C. S. et al. (2015). Understanding multicellular function and disease with human tissue-specific networks. *Nature Genetics*.
+- Chang, A. et al. (2014). BRENDA in 2015: exciting developments in its 25th year of existence. *Nucleic Acids Research*.
 
 ---
 
@@ -47,21 +59,21 @@ References for the dataset:
 | 5 | Visualization (figures in the report) | Joint | Each member for their own section |
 
 ### Task 1: Understand the biological network
-Describes the biological problem, what vertices and edges represent, whether the graph is directed or undirected, weighted or unweighted, and the biological significance of the relationships. Report Sections 1 and 2.
+Describes the biological problem, what vertices and edges represent (proteins and tissue-specific physical interactions), whether the graph is directed or undirected (undirected), weighted or unweighted (unweighted; the number of tissues per edge can be kept as an edge attribute), and the biological significance of the interactions. Report Sections 1 and 2.
 
 ### Task 2: Global graph properties
-Number of vertices and edges, degree distribution, density, connected components, diameter, average shortest-path length, clustering coefficient and community structure, each with its biological interpretation. Report Section 4.
+Number of vertices and edges, degree distribution, density, connected components, diameter, average shortest-path length, clustering coefficient and community structure, each with its biological interpretation. Results are compared with the values reported by SNAP. Report Section 4.
 
 ### Task 3: Individual graph analysis
 Each member applies a different algorithm. For each one the report explains the algorithm, its objective and computational cost, the biological question it answers, its application to the dataset and an interpretation from both a graph-theoretical and a biological perspective. Report Section 5.
 
-- **Shortest-path algorithms (Paula):** BFS on the unweighted graph. Distances between genes and functions, and path length distribution.
-- **Degree centrality (Alicia):** ranking of the most connected nodes and analysis of the degree distribution (hubs).
-- **Connected components (Lidia):** BFS/DFS to find the connected components of the network.
-- **Link prediction (Biel):** prediction of possible missing gene-function annotations.
+- **Shortest-path algorithms (Paula):** BFS on the unweighted graph. Distances between proteins, path length distribution and how many interaction steps separate two proteins (signal propagation between proteins).
+- **Degree centrality (Alicia):** ranking of the most connected proteins and analysis of the degree distribution (hub proteins).
+- **Connected components (Lidia):** BFS/DFS to find the connected components of the network and check that almost all proteins belong to one giant component.
+- **Link prediction (Biel):** prediction of possible missing protein-protein interactions (for example with common neighbours, Jaccard coefficient or Adamic-Adar).
 
 ### Task 4: Biological insights
-Combines the results of all members: important genes and functions, hubs, bottlenecks, functional modules and information flow in the network. Report Section 6.
+Combines the results of all members: important proteins, hubs, bottlenecks, functional modules (possible protein complexes) and information flow in the network. Report Section 6.
 
 ### Task 5: Visualization
 Figures that support the analysis (degree distributions, shortest paths, communities, highlighted nodes). Each figure is labelled and discussed in the report.
@@ -106,7 +118,7 @@ Use the real file names of the final scripts and make them match Annex A of the 
 pip install networkx numpy matplotlib
 
 # Download the dataset from the SNAP page above and unzip it
-gunzip GF-Miner_miner-gene-function.tsv.gz
+gunzip PPT-Ohmnet_tissues-combined.edgelist.gz
 
 # Run the scripts from the folder that contains the dataset file
 python task1.py                  # Task 1: graph loading
@@ -114,7 +126,7 @@ python task3_shortest_path.py    # Task 3: shortest paths
 python task3.py                  # Task 3: degree centrality
 ```
 
-All random steps use `seed = 42`, so the results can be reproduced. Each script reads the dataset file by name, so it must be in the same folder as the scripts.
+All random steps use `seed = 42`, so the results can be reproduced. Each script reads the dataset file by name (`PPT-Ohmnet_tissues-combined.edgelist`), so it must be in the same folder as the scripts.
 
 ---
 
