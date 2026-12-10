@@ -1,10 +1,8 @@
 # The graph is unweighted and undirected, so shortest path = BFS
-
 import random
 import networkx as nx
-import matplotlib
-matplotlib.use("Agg") # draw figures without opening a window
 import matplotlib.pyplot as plt
+plt.switch_backend("Agg") # draw figures without opening a window
 
 random.seed(42) # fixed seed so the results can be reproduced
 
@@ -14,7 +12,6 @@ def count_sampled_path_lengths(graph, n_sources=200):
                                     min(n_sources, graph.number_of_nodes()))
     pairs_per_distance = {}
     for source in source_proteins:
-        # BFS gives the shortest distance from the source to every other protein
         distances_from_source = nx.single_source_shortest_path_length(graph, source)
         for target in distances_from_source:
             distance = distances_from_source[target]
@@ -22,11 +19,20 @@ def count_sampled_path_lengths(graph, n_sources=200):
                 pairs_per_distance[distance] = pairs_per_distance.get(distance, 0) + 1
     return pairs_per_distance
 
-def average_path_length_from_counts(pairs_per_distance):
-    """Average distance = sum(distance * number of pairs) / total number of pairs."""
+def average_path_length_from_counts(pairs_per_distance): # Average distance = sum(distance * number of pairs)/total number of pairs
     total_pairs = sum(pairs_per_distance.values())
     weighted_sum = sum(distance * n_pairs for distance, n_pairs in pairs_per_distance.items())
     return weighted_sum / total_pairs
+
+def tissues_per_edge(path):
+    return [len(edge_tissues[frozenset((path[i], path[i + 1]))])
+            for i in range(len(path) - 1)]
+
+# Tissues where the WHOLE path is active (intersection)
+def tissues_for_path(path):
+    sets = [edge_tissues[frozenset((path[i], path[i + 1]))]
+            for i in range(len(path) - 1)]
+    return set.intersection(*sets)
 
 # Reading the data -> file columns: protein1, protein2, tissue
 ppi_graph = nx.Graph() # global network (all tissues together)
@@ -55,6 +61,13 @@ print("Tissues:", len(edges_by_tissue))
 largest_component_nodes = max(nx.connected_components(ppi_graph), key=len)
 ppi_graph = ppi_graph.subgraph(largest_component_nodes).copy()
 print("Largest component:", ppi_graph.number_of_nodes(), "nodes")
+
+# Edge -> set of tissues where it is active
+edge_tissues = {}
+for tissue, edge_list in edges_by_tissue.items():
+    for a, b in edge_list:
+        if a != b:
+            edge_tissues.setdefault(frozenset((a, b)), set()).add(tissue)
 
 # 1. Distances between all pairs of proteins
 distance_counts = count_sampled_path_lengths(ppi_graph)
@@ -90,6 +103,10 @@ for hub in top_hubs:
 hub_to_hub_path = nx.shortest_path(ppi_graph, top_hubs[0], top_hubs[1])
 print("\nPath between the two biggest hubs:", hub_to_hub_path)
 
+hub_path = hub_to_hub_path                      # top two hubs
+hub_counts = tissues_per_edge(hub_path)
+print("Hub path active in:", sorted(tissues_for_path(hub_path)))
+
 # Two proteins that are far apart (double BFS trick): start anywhere, go to the farthest protein, then go to the farthest from there
 random_protein = random.choice(list(ppi_graph.nodes()))
 distances_from_random = nx.single_source_shortest_path_length(ppi_graph, random_protein)
@@ -101,6 +118,9 @@ longest_path = nx.shortest_path(ppi_graph, path_start, path_end)
 print("Longest shortest path found (", distances_from_start[path_end], "steps ):",
       " -> ".join(longest_path))
 print("Degrees along that path:", [protein_degree[protein] for protein in longest_path])
+
+long_counts = tissues_per_edge(longest_path)
+print("Longest path active in:", sorted(tissues_for_path(longest_path)))
 
 # 3. Does the distance change between tissues? -> Build one graph per tissue (biggest component only)
 tissue_graphs = {}
@@ -194,3 +214,70 @@ plt.title("Longest shortest path (" + str(estimated_diameter) + " steps)")
 plt.tight_layout()
 plt.savefig("fig_longest_path.png", dpi=200)
 plt.close()
+
+# Figure 4
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+for ax, path, counts, title in [
+        (axes[0], hub_path, hub_counts, "Path between top two hubs"),
+        (axes[1], longest_path, long_counts, "Longest shortest path")]:
+    labels = [path[i] + "-" + path[i + 1] for i in range(len(path) - 1)]
+    ax.bar(range(len(counts)), counts, color="steelblue")
+    ax.set_xticks(range(len(counts)))
+    ax.set_xticklabels(labels, rotation=60, ha="right", fontsize=7)
+    ax.set_ylabel("Tissues where edge is active (of 144)")
+    ax.set_title(title)
+plt.tight_layout()
+plt.savefig("fig_edge_tissues.png", dpi=200)
+plt.close()
+
+"""
+Nodes: 4494
+Edges: 68527
+Tissues: 144
+Largest component: 4488 nodes
+
+(estimated from BFS runs from 200 random proteins)
+Average shortest path length: 2.828
+Diameter (longest distance found): 7
+
+Path length -> % of pairs
+1 -> 0.72 %
+2 -> 27.82 %
+3 -> 59.85 %
+4 -> 11.14 %
+5 -> 0.46 %
+6 -> 0.01 %
+7 -> 0.0 %
+
+Random graph average path length: 2.796
+Our network average path length: 2.828
+
+Top 10 hubs:
+  4914 785
+  351 680
+  1994 621
+  7157 528
+  2885 491
+  7514 472
+  1956 457
+  3320 452
+  8452 422
+  10482 418
+
+Path between the two biggest hubs: ['4914', '26227', '351']
+Hub path active in: ['blood', 'hematopoietic_stem_cell', 'nervous_system']
+Longest shortest path found ( 7 steps ): 10512 -> 8829 -> 7046 -> 1432 -> 5829 -> 25861 -> 57689 -> 22854
+Degrees along that path: [2, 28, 110, 189, 92, 7, 2, 1]
+Longest path active in: ['brain', 'central_nervous_system', 'fetus', 'nervous_system', 'spinal_cord']
+
+Average path length per tissue:
+  nervous_system | nodes: 3531 | edges: 54554 | density: 0.0088 | avg path: 2.779
+  central_nervous_system | nodes: 3503 | edges: 53593 | density: 0.0087 | avg path: 2.802
+  brain | nodes: 3480 | edges: 53377 | density: 0.0088 | avg path: 2.771
+  fetus | nodes: 3459 | edges: 52285 | density: 0.0087 | avg path: 2.896
+  blood | nodes: 3312 | edges: 53099 | density: 0.0097 | avg path: 2.772
+
+Proteins in all 5 tissues: 2734
+Pairs whose distance changes between tissues: 6 out of 100
+Biggest change: ('1603', '30835', {'nervous_system': 4, 'central_nervous_system': 4, 'brain': 4, 'fetus': 2, 'blood': 2})
+"""
