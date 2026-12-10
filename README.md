@@ -93,24 +93,7 @@ Figures that support the analysis (degree distributions, shortest paths, communi
 
 ---
 
-## 4. Repository contents
-
-| File | Content |
-|---|---|
-| `README.md` | This file |
-| `Report.docx` | Written report |
-| `task1.py` | Task 1: loads the graph and writes `vertices.txt` and `edges.txt` |
-| `task3_shortest_path.py` | Task 3: shortest paths (Paula), also creates the figures |
-| `task3.py` | Task 3: degree centrality (Ali) |
-| *(add)* | Global analysis script (Task 2) |
-| *(add)* | Connected components script (Lili) |
-| *(add)* | Link prediction script (Biel) |
-
-Use the real file names of the final scripts and make them match Annex A of the report.
-
----
-
-## 5. How to reproduce the results
+## 4. How to reproduce the results
 
 **Requirements:** Python 3 with `networkx`, `numpy` and `matplotlib`.
 
@@ -119,18 +102,13 @@ pip install networkx numpy matplotlib
 
 # Download the dataset from the SNAP page above and unzip it
 gunzip PPT-Ohmnet_tissues-combined.edgelist.gz
-
-# Run the scripts from the folder that contains the dataset file
-python task1.py                  # Task 1: graph loading
-python task3_shortest_path.py    # Task 3: shortest paths
-python task3.py                  # Task 3: degree centrality
 ```
 
 All random steps use `seed = 42`, so the results can be reproduced. Each script reads the dataset file by name (`PPT-Ohmnet_tissues-combined.edgelist`), so it must be in the same folder as the scripts.
 
 ---
 
-## 6. Important dates
+## 5. Important dates
 
 | Date | Deliverable |
 |---|---|
@@ -142,7 +120,7 @@ Presentation slides: https://canva.link/cc6dyh1f08i4udj
 
 ---
 
-## 7. Deliverables
+## 6. Deliverables
 
 1. **Written report:** introduction and biological background, description of the dataset, graph representation, global analysis, individual analyses, biological insights, conclusions and the contribution of each member.
 2. **Source code:** all code used in the analysis, documented so that the results can be reproduced.
