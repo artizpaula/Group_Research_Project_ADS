@@ -6,7 +6,6 @@ plt.switch_backend("Agg") # draw figures without opening a window
 
 random.seed(42) # fixed seed so the results can be reproduced
 
-# Helper functions
 def count_sampled_path_lengths(graph, n_sources=200):
     source_proteins = random.sample(list(graph.nodes()),
                                     min(n_sources, graph.number_of_nodes()))
