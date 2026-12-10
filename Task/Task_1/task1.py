@@ -1,5 +1,3 @@
-# Task 1: Understand the Biological Network (Joint Work)
-
 import networkx as nx
 
 G = nx.read_edgelist(
