@@ -1,12 +1,18 @@
 import networkx as nx
 import numpy as np
 
-G = nx.read_edgelist(
-    "PPT-Ohmnet_tissues-combined.edgelist",
-    delimiter="\t",
-    nodetype=str,
-    data=(('tissue', str),)
-)
+# Read the file line by line: the same interaction appears once per tissue
+G = nx.Graph()
+edges_by_tissue = {}
+with open("PPT-Ohmnet_tissues-combined.edgelist") as f:
+    for line in f:
+        if line.startswith("#") or line.strip() == "":
+            continue
+        u, v, tissue = line.strip().split("\t")
+        if u == v:  # self-interaction
+            continue
+        G.add_edge(u, v)
+        edges_by_tissue.setdefault(tissue, []).append((u, v))
 
 # Find possible protein pairs forming a missing PPI with nx.non_edges(G) function returning all missing edges in G
 candidates = list(nx.non_edges(G))
@@ -55,12 +61,6 @@ print()
 
 # Tissue-specific approach: one candidate per graph per tissue
 
-# Collecting all tissues present in the graph in a set
-tissues = set(
-    data["tissue"]
-    for u, v, data in G.edges(data=True)
-)
-
 # List storing best candidates for each tissue graph
 best_candidates = []
 
@@ -68,11 +68,8 @@ best_candidates = []
 np.set_printoptions(legacy='1.25')
 
 # For each tissue we create a graph with all edges corresponding to it and apply Adamic-Adar method
-for tissue in tissues:
-    G_tissue = nx.Graph() # Empty graph
-    for u, v, data in G.edges(data=True):
-        if data["tissue"] == tissue:
-            G_tissue.add_edge(u, v)
+for tissue in edges_by_tissue:
+    G_tissue = nx.Graph(edges_by_tissue[tissue])
     n = G_tissue.number_of_nodes()
     m = G_tissue.number_of_edges()
     candidates = list(nx.non_edges(G_tissue))
@@ -83,7 +80,7 @@ for tissue in tissues:
         edge = top_candidate[:2] 
         score = top_candidate[-1]
         #Compute max theoretical AA score and normalize top_candidate
-        max_score = min(n-2, m//2) / 2
+        max_score = min(n-2, m//2) / np.log(2)
         normalized = score / max_score
         # Add each top_candidate to best candidates list saving the tissue, the edge and the score given
         top_candidate = (tissue, edge, score, normalized)
@@ -95,6 +92,8 @@ print()
 # Finally, print the top-20 best normalized and non-normalized candidates from the list containing all top-1 predictions of the tissues
 print('Tissue specific results: top-20 best non-normalized candidates of all specific-tissue graphs')
 print(*sorted(best_candidates, key = lambda x: x[2], reverse=True)[:20], sep='\n')
+
+print()
 
 print('Tissue specific results: top-20 best normalized candidates of all specific-tissue graphs')
 print(*sorted(best_candidates, key = lambda x: x[3], reverse=True)[:20], sep='\n')
