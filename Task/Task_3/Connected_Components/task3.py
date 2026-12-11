@@ -1,11 +1,8 @@
-
 import networkx as nx
 
-# 1.1 Estructuras
+
 ppi_graph = nx.Graph()      
 edges_by_tissue = {}        
-import random
-random.seed(42)
 with open("PPT-Ohmnet_tissues-combined.edgelist") as f:
     for line in f:
         if line.startswith("#") or line.strip() == "":
@@ -18,33 +15,32 @@ with open("PPT-Ohmnet_tissues-combined.edgelist") as f:
         edges_by_tissue[tissue].append((protein_a, protein_b))
 
 
+ppi_graph.remove_edges_from(list(nx.selfloop_edges(ppi_graph)))  # remove self-interactions
+ppi_graph.remove_nodes_from(list(nx.isolates(ppi_graph)))         # proteins left without partners
+
 #Getting the biggest component, the one with 4488 proteins
 largest_component = max(nx.connected_components(ppi_graph), key=len)
 ppi_graph = ppi_graph.subgraph(largest_component).copy()
 
 protein_degree = dict(ppi_graph.degree())  # number of interactions of each protein
 top_hubs = sorted(protein_degree, key=protein_degree.get, reverse=True)[:3] #top 3 hubs
-intermediate_prots=[] #get only 
-for protein in protein_degree:
-        if 20 <= protein_degree[protein] <= 50:
-              intermediate_prots.append(protein)
-chosen_intermediate = random.sample(intermediate_prots, 3)
-peripheral_proteins = [p for p in protein_degree if protein_degree[p] == 1]
-chosen_peripheral = random.sample(peripheral_proteins, 3)    
+# Same source proteins as in the report (fixed, so removing self-loops does not change the sample)
+chosen_intermediate = ["5460", "3622", "5333"]
+chosen_peripheral = ["731", "84059", "11132"]
 
 #BFS algorithm
 from collections import deque
 
 def bfs_layers(graph, source):
     """BFS desde 'source'. Devuelve un diccionario: proteína -> distancia (capa)."""
-    distances = {source: 0}     
-    queue = deque([source])      
+    distances = {source: 0}    
+    queue = deque([source])    
 
-    while queue:                         
-        current = queue.popleft()          
+    while queue:                           
+        current = queue.popleft()            
         for neighbor in graph.neighbors(current):
             if neighbor not in distances:  
-                distances[neighbor] = distances[current] + 1
+                distances[neighbor] = distances[current] + 1   
                 queue.append(neighbor)       
     return distances
 
@@ -146,8 +142,8 @@ for group in start_proteins:
             "Degree": protein_degree[protein],
             "Layer 1": layers.get(1, 0),
             "Layer 2": layers.get(2, 0),
-            "% reached in 1 step": round(percents[1], 1),
-            "% reached in 2 steps": round(percents[2], 1),
+            "% in\n1 step": round(percents[1], 1),
+            "% in\n2 steps": round(percents[2], 1),
             "Steps to 50%": next(i for i, p in enumerate(percents) if p >= 50),
             "Steps to 90%": next(i for i, p in enumerate(percents) if p >= 90),
             "Max depth": max(layers),
@@ -163,6 +159,6 @@ table_img = ax.table(cellText=results_table.values, colLabels=results_table.colu
                      loc="center", cellLoc="center")
 table_img.auto_set_font_size(False)
 table_img.set_fontsize(8)
-table_img.scale(1, 1.5)
+table_img.scale(1, 1.8)
 plt.savefig("table_bfs_results.png", dpi=200, bbox_inches="tight")
 plt.close()
