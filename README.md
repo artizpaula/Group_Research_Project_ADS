@@ -23,8 +23,8 @@ Tissue-specific networks are built from a global (tissue-nonspecific) PPI networ
 
 | Property | Value (from the SNAP page) |
 |---|---|
-| Nodes (human proteins) | 4,510 |
-| Edges (tissue-specific physical interactions) | 70,338 |
+| Nodes (human proteins) | 4,494 |
+| Edges (tissue-specific physical interactions) | 68,527 |
 | Nodes in largest connected component | 4,488 (fraction 1.000000, rounded) |
 | Edges in largest connected component | 70,316 (fraction 0.999687) |
 | Average clustering coefficient | 0.293465 |
@@ -95,7 +95,7 @@ Figures that support the analysis (degree distributions, shortest paths, communi
 
 ## 4. How to reproduce the results
 
-**Requirements:** Python 3 with `networkx`, `numpy` and `matplotlib`.
+**Requirements:** Python 3 with `networkx`, `numpy`, `matplotlib` and `pandas`.
 
 ```bash
 pip install networkx numpy matplotlib
