@@ -37,15 +37,15 @@ from collections import deque
 
 def bfs_layers(graph, source):
     """BFS desde 'source'. Devuelve un diccionario: proteína -> distancia (capa)."""
-    distances = {source: 0}      # la proteína de partida está en la capa 0
-    queue = deque([source])      # cola de proteínas pendientes de explorar
+    distances = {source: 0}     
+    queue = deque([source])      
 
-    while queue:                             # mientras queden proteínas en la cola
-        current = queue.popleft()            # sacar la PRIMERA (FIFO)
+    while queue:                         
+        current = queue.popleft()          
         for neighbor in graph.neighbors(current):
-            if neighbor not in distances:    # si no la hemos visitado aún
-                distances[neighbor] = distances[current] + 1   # una capa más
-                queue.append(neighbor)       # meterla al FINAL de la cola
+            if neighbor not in distances:  
+                distances[neighbor] = distances[current] + 1
+                queue.append(neighbor)       
     return distances
 
 start_proteins = {
