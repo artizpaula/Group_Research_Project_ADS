@@ -1,5 +1,5 @@
 import networkx as nx
-path = r"C:\Users\amany\OneDrive\Escritorio\3ro carrera\ads\project\PPT-Ohmnet_tissues-combined.edgelist"
+path = "PPT-Ohmnet_tissues-combined.edgelist"
 
 G = nx.read_edgelist(
     path,
@@ -7,6 +7,8 @@ G = nx.read_edgelist(
     nodetype=str,
     data=False
 )
+G.remove_edges_from(list(nx.selfloop_edges(G)))  # remove self-interactions
+G.remove_nodes_from(list(nx.isolates(G)))         # proteins left without partners
 
 components = sorted(nx.connected_components(G), key=len, reverse=True)
 LCC = G.subgraph(components[0]).copy()
